@@ -1,0 +1,19 @@
+# STM32CubeIDE build artifacts
+Debug/
+Release/
+
+# Object and dependency files
+*.o
+*.d
+*.su
+
+# Binary outputs
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+*.size
+
+# IDE settings
+.settings/
