@@ -20,8 +20,15 @@
 #include "stm32g4_timer.h"
 #include "stm32g4_gpio.h"
 
+#ifndef SERVO_PERIOD_US
 #define SERVO_PERIOD_US     20000u
+#endif
 #define MOTOR_PERIOD_US     50u
+
+/* Soft-start : 6 paliers x 8 ms = ~50 ms pour atteindre la vitesse cible.
+   Réduit le pic de courant au démarrage et évite les chutes de tension. */
+#define RAMP_STEPS    6
+#define RAMP_STEP_MS  8
 
 static mc_action_e current_action = MC_STOP;
 
@@ -52,6 +59,16 @@ static void set_right(int16_t duty)
         BSP_TIMER_set_duty(TIMER1_ID, TIM_CHANNEL_4, 0);
         BSP_TIMER_set_duty(TIMER2_ID, TIM_CHANNEL_2, 0);
         BSP_TIMER_set_duty(TIMER2_ID, TIM_CHANNEL_1, (uint16_t)duty);
+    }
+}
+
+static void ramp_motors(int16_t left_target, int16_t right_target)
+{
+    for(int16_t i = 1; i <= RAMP_STEPS; i++)
+    {
+        set_left((int16_t)((left_target  * i) / RAMP_STEPS));
+        set_right((int16_t)((right_target * i) / RAMP_STEPS));
+        HAL_Delay(RAMP_STEP_MS);
     }
 }
 
@@ -90,15 +107,13 @@ void MC_stop(void)
 
 void MC_forward(int16_t s)
 {
-    set_left(s);
-    set_right(s);
+    ramp_motors(s, s);
     current_action = MC_FORWARD;
 }
 
 void MC_backward(int16_t s)
 {
-    set_left(-s);
-    set_right(-s);
+    ramp_motors(-s, -s);
     current_action = MC_BACKWARD;
 }
 
@@ -118,15 +133,13 @@ void MC_turn_right(int16_t s)
 
 void MC_pivot_left(int16_t s)
 {
-    set_left(-s);
-    set_right(s);
+    ramp_motors(-s, s);
     current_action = MC_PIVOT_LEFT;
 }
 
 void MC_pivot_right(int16_t s)
 {
-    set_left(s);
-    set_right(-s);
+    ramp_motors(s, -s);
     current_action = MC_PIVOT_RIGHT;
 }
 

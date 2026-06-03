@@ -109,11 +109,11 @@
 #define SCAN_RANGE_DEG      140
 
 /* Moteurs */
-#define MOTOR_SPEED_CRUISE  800
-#define MOTOR_SPEED_SLOW    500
-#define MOTOR_SPEED_TURN    600
+#define MOTOR_SPEED_CRUISE  720
+#define MOTOR_SPEED_SLOW    450
+#define MOTOR_SPEED_TURN    540
 
 /* Bluetooth */
-#define BT_BAUDRATE         115200
+#define BT_BAUDRATE         9600
 
 #endif /* CONFIG_H_ */
